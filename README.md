@@ -1,127 +1,72 @@
 # Invoice Generator - Web App
 
-A browser-based invoice generator that creates professional PDF invoices with live preview.
-
-![Invoice Generator Screenshot](screenshot.png)
+A browser-based invoice generator with a live A4 preview and clean, text-based PDF output. No server, no build step.
 
 ## Features
 
-- ✅ **Live Preview** - See your invoice update in real-time as you type
-- ✅ **PDF Download** - Generate and download professional PDF invoices
-- ✅ **Multiple Line Items** - Add unlimited items with descriptions, rates, quantities
-- ✅ **Bullet Points** - Each line in description becomes a bullet point
-- ✅ **Auto Calculations** - Totals calculated automatically
-- ✅ **Responsive Design** - Works on desktop and mobile
-- ✅ **No Server Required** - Runs entirely in the browser
+- **Live preview** that mirrors the PDF layout
+- **Real-text PDF** drawn with jsPDF: selectable, searchable, sharp, around 10 KB, with proper page breaks and page numbers on long invoices
+- **Auto-save**: the draft, your details, bank details and logo are kept in the browser (localStorage), so a refresh never loses work
+- **Sequential invoice numbers** per month (`INV202612001`, `INV202612002`, …); the counter moves on after a download
+- **Real due dates** worked out from the terms (Net 7/14/30)
+- **Optional VAT %** with subtotal, VAT and balance due
+- **£ / $ / €** formatted with `Intl.NumberFormat`
+- **Editable "Your details" and logo** (PNG/JPG) in the UI, no code edits needed
+- **Validation** before download (number, date, client name, non-zero total)
+- **Shortcuts**: `Ctrl/Cmd + S` downloads the PDF, `Ctrl/Cmd + P` prints just the invoice
+- Responsive, keyboard-friendly, and safe against HTML in inputs (everything is escaped)
 
-## Quick Start
+## Quick start
 
-1. Clone or download this repository
-2. Open `index.html` in your web browser
-3. Fill in the invoice details
-4. Click "Generate & Download PDF"
-
-That's it! No installation or server required.
+1. Download or clone the repository
+2. Open `index.html` in a browser (needs internet once for jsPDF and fonts from the CDN)
+3. Fill in the client and line items
+4. Click **Download PDF**
 
 ## Files
 
 ```
 invoice-generator/
-├── index.html              # Main HTML file
-├── invoice-generator.js    # JavaScript logic
-└── README.md               # This file
+├── index.html            # Markup
+├── styles.css            # All styles (design tokens at the top in :root)
+├── invoice-generator.js  # State, rendering, PDF
+├── logo.png              # Default logo (also embedded in the JS for the PDF)
+└── README.md
 ```
 
-## Usage
+## Customisation
 
-### 1. Invoice Details
-- **Invoice Number** - Auto-generated, but you can change it
-- **Invoice Date** - Defaults to today
-- **Due Terms** - Select payment terms
-- **Currency** - Choose £, $, or €
+**Your details / bank / logo**: change them in card **05 · Your details & logo**. They are saved in the browser.
 
-### 2. Client Details
-- Enter the client/company name
-- Add contact details (phone, email)
-- Add address information
-
-### 3. Line Items
-- Click "Add Line Item" to add work items
-- Enter description (each line becomes a bullet point)
-- Set hourly rate and quantity
-- Amount is calculated automatically
-
-### 4. Generate PDF
-- Click the green "Generate & Download PDF" button
-- PDF will be downloaded with filename: `Invoice-[NUMBER]-[CLIENT].pdf`
-
-## Customization
-
-### Change Your Business Details
-
-Edit the `CONFIG` object in `invoice-generator.js`:
+**First-run defaults**: edit `DEFAULTS` at the top of `invoice-generator.js`:
 
 ```javascript
-const CONFIG = {
-    business: {
-        name: "YOUR NAME",
-        title: "Your Job Title",
-        address: "Your Address",
-        city: "CITY",
-        postcode: "AB1 2CD",
-        phone: "07000000000",
-        email: "your@email.com"
-    },
-    bank: {
-        name: "Your Name",
-        sortCode: "00-00-00",
-        accountNumber: "00000000"
-    },
-    defaults: {
-        rate: 25,      // Default hourly rate
-        currency: "£"  // Default currency
-    }
+const DEFAULTS = {
+    from: { name, title, address, city, postcode, phone, email },
+    bank: { name, sort, acc },
+    rate: 25,        // default rate for new line items
+    terms: '14',     // days: '0' = on receipt
+    currency: 'GBP', // GBP | USD | EUR
+    vat: 0           // %
 };
 ```
 
-### Customize Styling
+To see new defaults after you have used the tool, clear the site's storage (DevTools → Application → Local storage).
 
-All styles are in the `<style>` section of `index.html`. Key color variables:
-
-- Primary gradient: `#667eea` → `#764ba2`
-- Success button: `#11998e` → `#38ef7d`
-- Logo color: `#1a73e8`
-
-## Browser Support
-
-- Chrome (recommended)
-- Firefox
-- Safari
-- Edge
+**Colours**: edit the CSS variables in `:root` in `styles.css` (`--accent` is the red). The PDF colours are in the `C` object in `invoice-generator.js`.
 
 ## Dependencies
 
-- [jsPDF](https://github.com/parallax/jsPDF) - PDF generation (loaded from CDN)
+- [jsPDF 2.5.1](https://github.com/parallax/jsPDF) (CDN)
+- Inter and JetBrains Mono (Google Fonts; falls back to system fonts offline)
 
 ## Hosting
 
-You can host this on:
-
-- **GitHub Pages** - Free, easy setup
-- **Netlify** - Free, drag and drop
-- **Vercel** - Free, auto-deploy from Git
-- **Any web server** - Just upload the files
-
-### GitHub Pages Setup
-
-1. Push to GitHub repository
-2. Go to Settings → Pages
-3. Select branch and save
-4. Your invoice generator will be live at `https://yourusername.github.io/repo-name/`
+Any static host works: GitHub Pages, Netlify, Vercel, or a plain web server.
 
 ## License
 
-MIT License - Feel free to use and modify.
+MIT
 
 ## Author
 
