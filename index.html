@@ -1,653 +1,213 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice Generator - Mustafa Jadoun</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        header {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
-        }
-
-        header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-
-        header p {
-            opacity: 0.9;
-            font-size: 1.1rem;
-        }
-
-        .main-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-        }
-
-        @media (max-width: 992px) {
-            .main-content {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .form-section, .preview-section {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-        }
-
-        .section-title {
-            font-size: 1.3rem;
-            color: #333;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #667eea;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .form-row-3 {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 15px;
-        }
-
-        @media (max-width: 600px) {
-            .form-row, .form-row-3 {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            color: #555;
-            font-weight: 500;
-            font-size: 0.9rem;
-        }
-
-        input, textarea, select {
-            width: 100%;
-            padding: 12px 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-        }
-
-        input:focus, textarea:focus, select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 80px;
-        }
-
-        .items-section {
-            margin-top: 25px;
-            padding-top: 20px;
-            border-top: 1px solid #e0e0e0;
-        }
-
-        .item-card {
-            background: #f8f9ff;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 15px;
-            position: relative;
-        }
-
-        .item-card .item-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .item-card h4 {
-            color: #667eea;
-            font-size: 1rem;
-        }
-
-        .remove-item {
-            background: #ff4757;
-            color: white;
-            border: none;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 1.2rem;
-            transition: all 0.3s ease;
-        }
-
-        .remove-item:hover {
-            background: #ff6b7a;
-            transform: scale(1.1);
-        }
-
-        .item-row {
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        @media (max-width: 600px) {
-            .item-row {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        .add-item-btn {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 10px;
-        }
-
-        .add-item-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
-        }
-
-        .generate-btn {
-            width: 100%;
-            padding: 18px;
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.2rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 25px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .generate-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4);
-        }
-
-        /* Preview Section */
-        .invoice-preview {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-            padding: 25px;
-            font-family: Arial, sans-serif;
-            font-size: 11px;
-            min-height: 600px;
-        }
-
-        .preview-header {
-            display: grid;
-            grid-template-columns: 120px 1fr 140px;
-            gap: 15px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #7E7E7E;
-            margin-bottom: 15px;
-        }
-
-        .preview-logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .preview-logo img {
-            max-width: 110px;
-            height: auto;
-        }
-
-        .preview-business h2 {
-            font-size: 14px;
-            margin-bottom: 8px;
-            font-weight: bold;
-        }
-
-        .preview-business p {
-            color: #333;
-            line-height: 1.6;
-            font-size: 11px;
-        }
-
-        .preview-invoice-details {
-            text-align: left;
-            padding-left: 15px;
-        }
-
-        .preview-invoice-details .inv-title {
-            font-size: 11px;
-            font-weight: bold;
-            margin-bottom: 3px;
-        }
-
-        .preview-invoice-details .inv-number {
-            font-size: 11px;
-            margin-bottom: 12px;
-        }
-
-        .preview-invoice-details .label {
-            font-weight: bold;
-            color: #333;
-            font-size: 11px;
-        }
-
-        .preview-invoice-details .value {
-            color: #333;
-            font-size: 11px;
-            margin-bottom: 10px;
-        }
-
-        .preview-balance-box {
-            margin-top: 10px;
-        }
-
-        .preview-balance-box .balance-label {
-            font-weight: bold;
-            font-size: 11px;
-        }
-
-        .preview-balance-box .balance-value {
-            font-size: 11px;
-        }
-
-        .preview-client-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 15px;
-            padding: 15px 0;
-            border-bottom: 1px solid #7E7E7E;
-        }
-
-        .preview-client h4 {
-            color: #333;
-            font-size: 10px;
-            margin-bottom: 8px;
-            font-weight: normal;
-        }
-
-        .preview-client h3 {
-            font-size: 14px;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-
-        .preview-client p {
-            font-size: 11px;
-            line-height: 1.5;
-            color: #333;
-        }
-
-        .preview-address h4 {
-            font-size: 11px;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #333;
-        }
-
-        .preview-address p {
-            font-size: 11px;
-            line-height: 1.5;
-            color: #333;
-        }
-
-        .preview-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 15px 0;
-        }
-
-        .preview-table th {
-            padding: 10px 5px;
-            text-align: left;
-            border-top: 1px solid #7E7E7E;
-            border-bottom: 1px solid #7E7E7E;
-            font-weight: bold;
-            font-size: 12px;
-        }
-
-        .preview-table th:nth-child(2) {
-            text-align: center;
-            width: 70px;
-        }
-
-        .preview-table th:nth-child(3) {
-            text-align: center;
-            width: 70px;
-        }
-
-        .preview-table th:last-child {
-            text-align: right;
-            width: 80px;
-        }
-
-        .preview-table td {
-            padding: 12px 5px;
-            border-bottom: 1px solid #e0e0e0;
-            vertical-align: top;
-            font-size: 11px;
-        }
-
-        .preview-table td:nth-child(2),
-        .preview-table td:nth-child(3) {
-            text-align: center;
-            vertical-align: top;
-        }
-
-        .preview-table td:last-child {
-            text-align: right;
-            vertical-align: top;
-        }
-
-        .preview-table .desc-cell {
-            line-height: 1.7;
-        }
-
-        .preview-totals {
-            display: flex;
-            justify-content: flex-end;
-            margin: 15px 0;
-        }
-
-        .preview-totals-table {
-            width: 200px;
-        }
-
-        .preview-totals-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #e0e0e0;
-            font-size: 11px;
-        }
-
-        .preview-totals-row.total {
-            font-weight: bold;
-            font-size: 12px;
-            border-bottom: 1px solid #7E7E7E;
-        }
-
-        .preview-totals-row.balance {
-            font-weight: bold;
-            font-size: 12px;
-            color: #333;
-            border: none;
-            padding-top: 10px;
-        }
-
-        .preview-payment {
-            margin-top: 20px;
-            padding-top: 15px;
-            border-top: 1px solid #7E7E7E;
-        }
-
-        .preview-payment h4 {
-            font-size: 12px;
-            margin-bottom: 12px;
-            font-weight: bold;
-        }
-
-        .preview-payment p {
-            margin-bottom: 4px;
-            color: #333;
-            font-size: 11px;
-        }
-
-        .preview-payment strong {
-            color: #333;
-        }
-
-        .preview-footer {
-            margin-top: 15px;
-            padding-top: 12px;
-            border-top: 1px solid #7E7E7E;
-            color: #333;
-            font-size: 11px;
-        }
-
-        .totals-display {
-            background: #f8f9ff;
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 20px;
-            text-align: right;
-        }
-
-        .totals-display .total-label {
-            color: #666;
-            font-size: 0.9rem;
-        }
-
-        .totals-display .total-amount {
-            font-size: 1.8rem;
-            font-weight: bold;
-            color: #667eea;
-        }
-
-        .bank-section {
-            margin-top: 25px;
-            padding-top: 20px;
-            border-top: 1px solid #e0e0e0;
-        }
-
-        .logo-upload {
-            border: 2px dashed #e0e0e0;
-            border-radius: 8px;
-            padding: 15px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .logo-upload:hover {
-            border-color: #667eea;
-            background: #f8f9ff;
-        }
-
-        .logo-upload img {
-            max-width: 150px;
-            max-height: 50px;
-        }
-
-        .logo-upload-text {
-            color: #666;
-            font-size: 0.85rem;
-            margin-top: 8px;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Invoice Generator · Mustafa Jadoun</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="invoice-generator.js" defer></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>📄 Invoice Generator</h1>
-            <p>Create professional invoices and download as PDF</p>
-        </header>
 
-        <div class="main-content">
-            <!-- Form Section -->
-            <div class="form-section">
-                <h2 class="section-title">📝 Invoice Details</h2>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Invoice Number</label>
-                        <input type="text" id="invoiceNumber" placeholder="INV0001" value="INV0001">
-                    </div>
-                    <div class="form-group">
-                        <label>Invoice Date</label>
-                        <input type="date" id="invoiceDate">
-                    </div>
-                </div>
+<header class="topbar">
+    <div class="topbar__inner">
+        <div class="topbar__brand">
+            <img class="logo-img" src="logo.png" alt="Web developer" height="20">
+            <span class="divider" aria-hidden="true"></span>
+            <span class="topbar__title">Invoice Generator</span>
+            <span class="pill mono">Draft · <span data-out="number"></span></span>
+        </div>
+        <div class="topbar__actions">
+            <button type="button" class="btn btn--ghost" id="newInvoiceBtn" title="Clear client and items, keep your details">New invoice</button>
+            <button type="button" class="btn btn--primary" id="downloadBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                <span>Download PDF</span>
+            </button>
+        </div>
+    </div>
+</header>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Due Terms</label>
-                        <select id="dueTerms">
-                            <option value="On receipt">On receipt</option>
-                            <option value="Net 7">Net 7 days</option>
-                            <option value="Net 14">Net 14 days</option>
-                            <option value="Net 30">Net 30 days</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Currency</label>
-                        <select id="currency">
-                            <option value="£">£ GBP</option>
-                            <option value="$">$ USD</option>
-                            <option value="€">€ EUR</option>
-                        </select>
-                    </div>
-                </div>
+<main class="layout">
 
-                <!-- Logo Upload -->
-                <div class="form-group">
-                    <label>Your Logo</label>
-                    <div class="logo-upload" onclick="document.getElementById('logoInput').click()">
-                        <div id="logoPreviewContainer">
-                            <img id="logoPreviewImg" src="logo.png" alt="Logo">
-                        </div>
-                        <input type="file" id="logoInput" accept="image/*" style="display: none;" onchange="handleLogoUpload(event)">
-                        <p class="logo-upload-text">Click to change logo</p>
-                    </div>
-                </div>
+    <!-- ================= EDITOR ================= -->
+    <form class="editor" id="editor" autocomplete="off" novalidate>
 
-                <h3 class="section-title" style="margin-top: 25px;">👤 Client Details</h3>
-                
-                <div class="form-group">
-                    <label>Client / Company Name *</label>
-                    <input type="text" id="clientName" placeholder="Client Company Name" required>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Phone</label>
-                        <input type="tel" id="clientPhone" placeholder="0141 673 5737">
-                    </div>
-                    <div class="form-group">
-                        <label>Mobile</label>
-                        <input type="tel" id="clientMobile" placeholder="07803 835 330">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Email</label>
-                    <input type="email" id="clientEmail" placeholder="client@example.com">
-                </div>
-
-                <div class="form-group">
-                    <label>Address</label>
-                    <input type="text" id="clientAddress" placeholder="123 Street Name">
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>City</label>
-                        <input type="text" id="clientCity" placeholder="GLASGOW">
-                    </div>
-                    <div class="form-group">
-                        <label>Postcode</label>
-                        <input type="text" id="clientPostcode" placeholder="G3 7PR">
-                    </div>
-                </div>
-
-                <!-- Line Items Section -->
-                <div class="items-section">
-                    <h3 class="section-title">📋 Line Items</h3>
-                    <div id="itemsContainer">
-                        <!-- Items will be added here dynamically -->
-                    </div>
-                    <button type="button" class="add-item-btn" onclick="addItem()">
-                        + Add Line Item
-                    </button>
-                </div>
-
-                <!-- Bank Details Section -->
-                <div class="bank-section">
-                    <h3 class="section-title">🏦 Payment Details</h3>
-                    <div class="form-row-3">
-                        <div class="form-group">
-                            <label>Account Name</label>
-                            <input type="text" id="bankName" value="Mustafa Jadoun">
-                        </div>
-                        <div class="form-group">
-                            <label>Sort Code</label>
-                            <input type="text" id="bankSortCode" value="40-12-62" placeholder="00-00-00">
-                        </div>
-                        <div class="form-group">
-                            <label>Account Number</label>
-                            <input type="text" id="bankAccountNumber" value="44225368" placeholder="00000000">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="totals-display">
-                    <div class="total-label">Total Amount</div>
-                    <div class="total-amount" id="totalDisplay">£0.00</div>
-                </div>
-
-                <button type="button" class="generate-btn" onclick="generatePDF()">
-                    📥 Generate & Download PDF
-                </button>
+        <section class="card">
+            <h2 class="card__title"><span class="step">01</span>Invoice</h2>
+            <div class="grid grid--4">
+                <label class="field">Number
+                    <input class="f mono" data-bind="inv.number" required>
+                </label>
+                <label class="field">Date
+                    <input class="f" type="date" data-bind="inv.date" required>
+                </label>
+                <label class="field">Terms
+                    <select class="f" data-bind="inv.terms">
+                        <option value="0">On receipt</option>
+                        <option value="7">Net 7 days</option>
+                        <option value="14">Net 14 days</option>
+                        <option value="30">Net 30 days</option>
+                    </select>
+                </label>
+                <label class="field">Currency
+                    <select class="f" data-bind="inv.cur">
+                        <option value="GBP">£ GBP</option>
+                        <option value="USD">$ USD</option>
+                        <option value="EUR">€ EUR</option>
+                    </select>
+                </label>
+                <label class="field">VAT %
+                    <input class="f" type="number" min="0" max="100" step="0.5" inputmode="decimal" data-bind="inv.vat" data-num>
+                </label>
             </div>
+        </section>
 
-            <!-- Preview Section -->
-            <div class="preview-section">
-                <h2 class="section-title">👁️ Live Preview</h2>
-                <div class="invoice-preview" id="invoicePreview">
-                    <!-- Preview will be rendered here -->
+        <section class="card">
+            <h2 class="card__title"><span class="step">02</span>Bill to</h2>
+            <label class="field">Client or company
+                <input class="f" placeholder="Client Company Ltd" data-bind="client.name" id="clientName">
+            </label>
+            <div class="grid grid--2">
+                <label class="field">Email
+                    <input class="f" type="email" placeholder="client@example.com" data-bind="client.email">
+                </label>
+                <label class="field">Phone
+                    <input class="f" type="tel" placeholder="0141 000 0000" data-bind="client.phone">
+                </label>
+            </div>
+            <label class="field">Address
+                <input class="f" placeholder="123 Street Name" data-bind="client.address">
+            </label>
+            <div class="grid grid--2">
+                <label class="field">City
+                    <input class="f" placeholder="Glasgow" data-bind="client.city">
+                </label>
+                <label class="field">Postcode
+                    <input class="f" placeholder="G3 7PR" data-bind="client.postcode">
+                </label>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__head">
+                <h2 class="card__title"><span class="step">03</span>Line items</h2>
+                <span class="hint">Each line of a description becomes a bullet</span>
+            </div>
+            <div id="items" class="items"></div>
+            <button type="button" class="btn btn--dashed" id="addItemBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Add line item
+            </button>
+        </section>
+
+        <section class="card">
+            <h2 class="card__title"><span class="step">04</span>Payment details</h2>
+            <div class="grid grid--3">
+                <label class="field">Account name
+                    <input class="f" data-bind="bank.name">
+                </label>
+                <label class="field">Sort code
+                    <input class="f mono" placeholder="00-00-00" inputmode="numeric" data-bind="bank.sort">
+                </label>
+                <label class="field">Account number
+                    <input class="f mono" placeholder="00000000" inputmode="numeric" data-bind="bank.acc">
+                </label>
+            </div>
+        </section>
+
+        <details class="card card--collapsible">
+            <summary class="card__title"><span class="step">05</span>Your details &amp; logo</summary>
+            <div class="card__body">
+                <div class="grid grid--2">
+                    <label class="field">Name
+                        <input class="f" data-bind="from.name">
+                    </label>
+                    <label class="field">Job title
+                        <input class="f" data-bind="from.title">
+                    </label>
                 </div>
+                <label class="field">Address
+                    <input class="f" data-bind="from.address">
+                </label>
+                <div class="grid grid--2">
+                    <label class="field">City
+                        <input class="f" data-bind="from.city">
+                    </label>
+                    <label class="field">Postcode
+                        <input class="f" data-bind="from.postcode">
+                    </label>
+                </div>
+                <div class="grid grid--2">
+                    <label class="field">Phone
+                        <input class="f" type="tel" data-bind="from.phone">
+                    </label>
+                    <label class="field">Email
+                        <input class="f" type="email" data-bind="from.email">
+                    </label>
+                </div>
+                <div class="logo-row">
+                    <img class="logo-img logo-row__img" src="logo.png" alt="Current logo">
+                    <label class="btn btn--ghost btn--sm">
+                        Change logo
+                        <input type="file" id="logoInput" accept="image/png,image/jpeg" hidden>
+                    </label>
+                    <button type="button" class="btn btn--ghost btn--sm" id="logoResetBtn">Use default</button>
+                </div>
+                <p class="hint">Your details, bank details and logo are saved in this browser only.</p>
+            </div>
+        </details>
+    </form>
+
+    <!-- ================= PREVIEW ================= -->
+    <section class="preview" aria-label="Live preview">
+        <div class="preview__bar">
+            <div class="preview__status"><span class="dot" aria-hidden="true"></span>Live preview · A4</div>
+            <div class="preview__total"><span>Balance due</span><strong class="mono" data-out="total"></strong></div>
+        </div>
+        <div class="preview__desk">
+            <article class="paper" id="paper"></article>
+        </div>
+    </section>
+</main>
+
+<template id="itemTemplate">
+    <div class="item">
+        <div class="item__head">
+            <span class="item__label"></span>
+            <button type="button" class="icon-btn" data-action="remove">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>
+            </button>
+        </div>
+        <label class="field">Description
+            <textarea class="f" rows="2" data-field="desc" placeholder="What did you deliver?"></textarea>
+        </label>
+        <div class="grid grid--items">
+            <label class="field">Rate
+                <input class="f" type="number" min="0" step="0.01" inputmode="decimal" data-field="rate">
+            </label>
+            <label class="field">Qty
+                <input class="f" type="number" min="0" step="0.5" inputmode="decimal" data-field="qty">
+            </label>
+            <label class="field">Unit
+                <select class="f" data-field="unit">
+                    <option value="hrs">hrs</option>
+                    <option value="days">days</option>
+                    <option value="items">items</option>
+                </select>
+            </label>
+            <div class="field">Amount
+                <output class="amount mono" data-field="amount"></output>
             </div>
         </div>
     </div>
+</template>
 
-    <script src="invoice-generator.js"></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p class="noscript">This tool needs JavaScript to run.</p></noscript>
 </body>
 </html>
